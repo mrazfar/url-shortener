@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit link{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="wrap narrow">
+  {% include "_flash.html" %}
+  <form method="post" class="panel stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Edit link</h2>
+    <label>Destination URL
+      <input name="url" type="url" required maxlength="2048" value="{{ url_value }}">
+    </label>
+    <label>Short path
+      <span class="prefix"><span>{{ link.host }}/</span>
+        <input name="slug" required maxlength="32" pattern="[A-Za-z0-9_\-]{3,32}" value="{{ slug_value }}">
+      </span>
+    </label>
+    <p class="muted small">Changing the path breaks the old short URL. Clicks so far: {{ "{:,}".format(link.clicks) }} (kept).</p>
+    <div class="row">
+      <button class="btn primary" type="submit">Save</button>
+      <a class="btn" href="{{ url_for('dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</main>
+{% endblock %}

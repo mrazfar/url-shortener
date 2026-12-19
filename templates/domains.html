@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Domains{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="wrap">
+  {% include "_flash.html" %}
+  <section class="panel">
+    <h2>Domains</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Domain</th><th>Site name</th><th>Root redirect</th><th>Turnstile</th><th class="r">Links</th><th class="r">Clicks</th><th class="r">Users</th><th></th></tr></thead>
+      <tbody>
+      {% for d in rows %}
+        <tr>
+          <td class="short">
+            {% if d.favicon_updated %}<img class="fav" src="{{ url_for('domain_favicon', domain_id=d.id, v=d.favicon_updated) }}" alt="" width="16" height="16">{% endif %}
+            <span class="mono strong">{{ d.host }}</span>
+          </td>
+          <td>{{ d.site_name }}</td>
+          <td class="dest muted" title="{{ d.root_redirect or '' }}">{{ d.root_redirect or '—' }}</td>
+          <td class="muted nowrap">{{ 'Own keys' if d.own_keys else 'Default' }}</td>
+          <td class="r">{{ "{:,}".format(d.n_links) }}</td>
+          <td class="r">{{ "{:,}".format(d.n_clicks) }}</td>
+          <td class="r">{{ d.n_users }}</td>
+          <td><a class="btn small" href="{{ url_for('domain_edit', domain_id=d.id) }}">Edit</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Add a domain</h2>
+    <form method="post" class="add">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="grow">Domain
+        <input name="host" required maxlength="253" placeholder="go.example.com" autocapitalize="none" spellcheck="false">
+      </label>
+      <label class="grow">Site name <span class="muted">(optional)</span>
+        <input name="site_name" maxlength="{{ MAX_SITE_NAME }}" placeholder="Example Links">
+      </label>
+      <button class="btn primary" type="submit">Add domain</button>
+    </form>
+    <p class="muted small">Adding it here only registers it with the app. You still need DNS (Cloudflare), an Apache vhost pointing at this app, and the hostname added to your Turnstile widget.</p>
+  </section>
+</main>
+{% endblock %}

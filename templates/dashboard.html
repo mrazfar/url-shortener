@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Links{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="wrap">
+  {% include "_flash.html" %}
+
+  {% if current_user.role == 'admin' %}
+  <form method="get" class="filter row">
+    <label class="inline">Show
+      <select name="domain" id="filter-domain">
+        <option value="">All domains</option>
+        {% for d in domains %}<option value="{{ d.id }}" {{ 'selected' if d.id == filter_id }}>{{ d.host }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn small" type="submit">Apply</button>
+  </form>
+  {% endif %}
+
+  <section class="stats" aria-label="Totals">
+    <div><span class="num">{{ "{:,}".format(total_links) }}</span><span class="lbl">Links</span></div>
+    <div><span class="num">{{ "{:,}".format(total_clicks) }}</span><span class="lbl">Total clicks</span></div>
+    <div><span class="num">{{ "{:,}".format(clicks_24h) }}</span><span class="lbl">Clicks, last 24 hours</span></div>
+    <div><span class="num">{{ "{:,}".format(visitors) }}</span><span class="lbl">Unique visitors</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Add a link</h2>
+    <form method="post" action="{{ url_for('add_link') }}" class="add">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="grow">Destination URL
+        <input name="url" type="url" required maxlength="2048" placeholder="https://example.com/long/page">
+      </label>
+      {% if current_user.role == 'admin' %}
+      <label>Domain
+        <select name="domain_id" id="domain-select" required>
+          {% for d in domains %}<option value="{{ d.id }}" data-host="{{ d.host }}" {{ 'selected' if (filter_id and d.id == filter_id) or (not filter_id and d.host == my_host) }}>{{ d.host }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      <fieldset class="modes">
+        <legend>Short path</legend>
+        <label class="radio"><input type="radio" name="mode" value="random" checked> Random 6 characters</label>
+        <label class="radio"><input type="radio" name="mode" value="custom"> Custom</label>
+      </fieldset>
+      <label id="slug-field" class="grow">Custom path
+        <span class="prefix"><span id="prefix-host">{{ my_host }}/</span>
+          <input name="slug" maxlength="32" pattern="[A-Za-z0-9_\-]{3,32}" placeholder="thisfile">
+        </span>
+      </label>
+      <button class="btn primary" type="submit">Create link</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Links</h2>
+    {% if links %}
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Short link</th><th>Destination</th><th class="r">Clicks</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+      {% for l in links %}
+        <tr>
+          <td class="short">
+            <a href="{{ SCHEME }}://{{ l.host }}/{{ l.slug }}" target="_blank" rel="noopener noreferrer">{{ l.host }}/{{ l.slug }}</a>
+            <button type="button" class="btn small copy" data-url="{{ SCHEME }}://{{ l.host }}/{{ l.slug }}">Copy</button>
+          </td>
+          <td class="dest" title="{{ l.target_url }}">{{ l.target_url }}</td>
+          <td class="r">{{ "{:,}".format(l.clicks) }}</td>
+          <td class="muted nowrap">{{ l.created_at | dt }}</td>
+          <td class="nowrap">
+            <a class="btn small" href="{{ url_for('edit_link', link_id=l.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_link', link_id=l.id) }}" class="inline" data-confirm="Delete this link? Its short URL will stop working.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if pages > 1 %}
+    <nav class="pager row">
+      {% if page > 1 %}<a href="{{ url_for('dashboard', page=page-1, domain=filter_id) }}">Newer</a>{% endif %}
+      <span class="muted">Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a href="{{ url_for('dashboard', page=page+1, domain=filter_id) }}">Older</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+      <p class="muted">No links yet. Paste a destination URL above to create the first one.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

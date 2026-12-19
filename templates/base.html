@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}" data-font="{{ font }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Links{% endblock %} · {{ site_name }}</title>
+  {% if favicon_url %}<link rel="icon" href="{{ favicon_url }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% block body %}{% endblock %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

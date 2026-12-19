@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="wrap">
+  {% include "_flash.html" %}
+  <section class="panel">
+    <h2>Users</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Username</th><th>Role</th><th>Domain</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+      {% for u in rows %}
+        <tr>
+          <td class="strong">{{ u.username }}</td>
+          <td>{{ 'Admin' if u.role == 'admin' else 'User' }}</td>
+          <td class="mono">{{ u.host or 'All domains' }}</td>
+          <td class="muted nowrap">{{ u.created_at | dt }}</td>
+          <td class="nowrap">
+            {% if u.role == 'user' %}
+            <form method="post" action="{{ url_for('user_reset_password', user_id=u.id) }}" class="inline reset">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input name="password" type="password" required minlength="{{ MIN_PASSWORD_LEN }}" maxlength="200" placeholder="New password" autocomplete="new-password" aria-label="New password for {{ u.username }}">
+              <button class="btn small" type="submit">Reset</button>
+            </form>
+            <form method="post" action="{{ url_for('user_delete', user_id=u.id) }}" class="inline" data-confirm="Delete user {{ u.username }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Add a user</h2>
+    <form method="post" class="add" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username
+        <input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,32}" autocapitalize="none" spellcheck="false">
+      </label>
+      <label>Password <span class="muted">(min {{ MIN_PASSWORD_LEN }})</span>
+        <input name="password" type="password" required minlength="{{ MIN_PASSWORD_LEN }}" maxlength="200" autocomplete="new-password">
+      </label>
+      <label>Domain
+        <select name="domain_id" required>
+          {% for d in doms %}<option value="{{ d.id }}">{{ d.host }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="btn primary" type="submit">Create user</button>
+    </form>
+    <p class="muted small">A user can only sign in on their own domain and manage that domain's links.</p>
+  </section>
+</main>
+{% endblock %}

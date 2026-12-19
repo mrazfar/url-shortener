@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<main class="auth">
+  <form method="post" class="panel auth-form" autocomplete="on">
+    <h1>{{ site_name }}</h1>
+    <p class="muted">Sign in to manage links.</p>
+    {% include "_flash.html" %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" required maxlength="100" autocomplete="username" autocapitalize="none" autofocus>
+    </label>
+    <label>Password
+      <input name="password" type="password" required maxlength="200" autocomplete="current-password">
+    </label>
+    <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="{{ theme }}"></div>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}

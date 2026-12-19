@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ d.host }}{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="wrap narrow">
+  {% include "_flash.html" %}
+  <p><a href="{{ url_for('domains') }}">&larr; All domains</a></p>
+  <form method="post" enctype="multipart/form-data" class="panel stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="mono">{{ d.host }}</h2>
+    <label>Site name <span class="muted">(shown on this domain's login page, header and tab title)</span>
+      <input name="site_name" maxlength="{{ MAX_SITE_NAME }}" value="{{ d.site_name }}" placeholder="{{ d.host }}">
+    </label>
+    <label>Root redirect <span class="muted">(where {{ d.host }}/ itself goes; blank = 404)</span>
+      <input name="root_redirect" type="url" maxlength="2048" value="{{ d.root_redirect or '' }}" placeholder="https://www.example.com">
+    </label>
+    <div class="stack tight">
+      <label>Favicon <span class="muted">(.ico or .png, max 100 KB)</span>
+        <input name="favicon" type="file" accept=".ico,.png,image/x-icon,image/png">
+      </label>
+      {% if d.favicon_updated %}
+        <div class="row">
+          <img class="fav" src="{{ url_for('domain_favicon', domain_id=d.id, v=d.favicon_updated) }}" alt="Current favicon" width="32" height="32">
+          <label class="radio"><input type="checkbox" name="remove_favicon" value="1"> Remove current favicon</label>
+        </div>
+      {% else %}
+        <p class="muted small">No favicon set.</p>
+      {% endif %}
+    </div>
+    <fieldset class="stack tight ts">
+      <legend><strong>Cloudflare Turnstile keys</strong></legend>
+      <p class="muted small">Used on this domain's login page. Create a Turnstile widget in Cloudflare for <span class="mono">{{ d.host }}</span> and paste its keys. Blank = use the default keys from the server's <span class="mono">.env</span>.
+        Status: <strong>{{ 'own keys' if (d.turnstile_site_key and d.has_secret) else 'default keys' }}</strong></p>
+      <label>Site key
+        <input name="turnstile_site_key" maxlength="100" value="{{ d.turnstile_site_key or '' }}" placeholder="0x4AAAAAAA…" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Secret key
+        <input name="turnstile_secret_key" type="password" maxlength="100" autocomplete="new-password" placeholder="{{ '•••••••• saved - leave blank to keep' if d.has_secret else '0x4AAAAAAA…' }}">
+      </label>
+      {% if d.turnstile_site_key or d.has_secret %}
+      <label class="radio"><input type="checkbox" name="clear_turnstile" value="1"> Remove these keys (use the defaults)</label>
+      {% endif %}
+    </fieldset>
+    <div class="row">
+      <button class="btn primary" type="submit">Save</button>
+      <a class="btn" href="{{ url_for('domains') }}">Cancel</a>
+    </div>
+  </form>
+
+  <section class="panel danger-zone">
+    <h2>Delete domain</h2>
+    <p class="muted small">Deletes {{ d.host }} and its {{ "{:,}".format(n_links) }} link(s) with all click history. This cannot be undone.
+      {% if n_users %}Blocked while {{ n_users }} user(s) are assigned to it.{% endif %}</p>
+    <form method="post" action="{{ url_for('domain_delete', domain_id=d.id) }}"
+          data-confirm="Delete {{ d.host }} and ALL of its links? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn danger" type="submit">Delete {{ d.host }}</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

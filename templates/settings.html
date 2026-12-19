@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block body %}
+{% include "_nav.html" %}
+<main class="wrap narrow">
+  {% include "_flash.html" %}
+  <form method="post" class="panel stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="fonts">
+      <legend><h2>Font (all domains)</h2></legend>
+      {% for key, label in FONTS.items() %}
+      <label class="fontcard fp-{{ key }}">
+        <input type="radio" name="font" value="{{ key }}" {{ 'checked' if key == font }}>
+        <span class="fname">{{ label }}</span>
+        <span class="fsample">The quick brown fox jumps over 1,234 links</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="row">
+      <button class="btn primary" type="submit">Save settings</button>
+    </div>
+  </form>
+  <p class="muted small">Light/Dark/Auto is switched from the top bar. Site name, favicon and root redirect are set per domain under <a href="{{ url_for('domains') }}">Domains</a>.</p>
+</main>
+{% endblock %}

@@ -1,0 +1,25 @@
+<header class="top">
+  <strong class="brand">{{ site_name }}</strong>
+  <nav class="row">
+    {% if current_user.role == 'admin' %}
+      <form method="post" action="{{ url_for('set_theme') }}" class="seg" aria-label="Theme">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for t in THEMES %}
+          <button type="submit" name="theme" value="{{ t }}" aria-pressed="{{ 'true' if t == theme else 'false' }}">{{ t | capitalize }}</button>
+        {% endfor %}
+      </form>
+      <a href="{{ url_for('dashboard') }}">Links</a>
+      <a href="{{ url_for('domains') }}">Domains</a>
+      <a href="{{ url_for('users') }}">Users</a>
+      <a href="{{ url_for('site_settings') }}">Settings</a>
+    {% else %}
+      <a href="{{ url_for('dashboard') }}">Links</a>
+    {% endif %}
+    <a href="{{ url_for('change_password') }}">Password</a>
+    <span class="muted who">{{ current_user.username }}</span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Sign out</button>
+    </form>
+  </nav>
+</header>

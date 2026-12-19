@@ -1,0 +1,5 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="flash {{ 'error' if cat == 'error' else 'ok' }}" role="alert">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}

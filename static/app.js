@@ -36,4 +36,58 @@
       if (!window.confirm(f.dataset.confirm)) e.preventDefault();
     });
   });
+  // user menu
+  var toggle = document.getElementById('user-toggle');
+  var menu = document.getElementById('user-menu');
+  if (toggle && menu) {
+    var setOpen = function (open) {
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', function () { setOpen(menu.hidden); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.usermenu')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
+    });
+  }
+  // dark mode: stored in a cookie so the server renders it without a flash
+  var sw = document.getElementById('theme-switch');
+  var root = document.documentElement;
+  if (sw) {
+    sw.addEventListener('click', function () {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      var apply = function () {
+        root.dataset.theme = next;
+        sw.setAttribute('aria-checked', String(next === 'dark'));
+      };
+      document.cookie = 'theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax' +
+        (location.protocol === 'https:' ? '; Secure' : '');
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        apply();
+        return;
+      }
+      document.startViewTransition(apply).ready.then(function () {
+        var r = Math.hypot(window.innerWidth, window.innerHeight);
+        root.animate(
+          { clipPath: ['circle(0px at 100% 0)', 'circle(' + r + 'px at 100% 0)'] },
+          { duration: 550, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+      }).catch(function () {});
+    });
+  }
+  // change-password dialog
+  var dlg = document.getElementById('pw-dialog');
+  if (dlg) {
+    var form = dlg.querySelector('form');
+    document.querySelectorAll('.pw-open').forEach(function (b) {
+      b.addEventListener('click', function () {
+        form.reset();
+        form.action = b.dataset.action;
+        document.getElementById('pw-user').textContent = b.dataset.username;
+        dlg.showModal();
+      });
+    });
+    dlg.querySelector('[data-close]').addEventListener('click', function () { dlg.close(); });
+  }
 })();

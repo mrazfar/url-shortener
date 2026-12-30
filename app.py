@@ -63,7 +63,7 @@ RESERVED_SLUGS = {"admin", "login", "logout", "static", "api", "robots", "favico
                   "health", "null", "undefined"}
 BLOCKED_TARGET_HOSTS = {"bit.ly", "t.co", "tinyurl.com", "goo.gl", "is.gd", "ow.ly",
                         "buff.ly", "rebrand.ly", "cutt.ly"}
-THEMES = ("light", "dark", "auto")
+THEMES = ("light", "dark")
 FONTS = {"inter": "Inter", "poppins": "Poppins",
          "ibm-plex-sans": "IBM Plex Sans", "roboto": "Roboto"}
 DEFAULT_FONT = "inter"
@@ -379,7 +379,7 @@ def fmt_dt(ts):
 
 
 # --------------------------------------------------------------------------
-# Global look & feel: theme + font (admin-controlled), per-domain name/favicon
+# Look & feel: theme (per browser, cookie), font (admin), per-domain name/favicon
 # --------------------------------------------------------------------------
 def get_settings() -> dict:
     if "settings" not in g:
@@ -403,8 +403,7 @@ def inject_site():
     st = get_settings()
     d = g.get("domain")
     return {
-        "theme": st.get("theme") if st.get("theme") in THEMES else "light",
-        "THEMES": THEMES,
+        "theme": request.cookies.get("theme") if request.cookies.get("theme") in THEMES else "light",
         "font": st.get("font") if st.get("font") in FONTS else DEFAULT_FONT,
         "FONTS": FONTS,
         "domain": d,
@@ -878,16 +877,6 @@ def change_password():
 # --------------------------------------------------------------------------
 # ADMIN ONLY: look & feel
 # --------------------------------------------------------------------------
-@app.route("/admin/theme", methods=["POST"])
-@admin_required
-def set_theme():
-    theme = request.form.get("theme", "")
-    if theme not in THEMES:
-        abort(400)
-    save_setting("theme", theme)
-    return redirect(url_for("dashboard"))
-
-
 @app.route("/admin/settings", methods=["GET", "POST"])
 @admin_required
 @limiter.limit("30/hour", methods=["POST"])

@@ -1,31 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Users{% endblock %}
 {% block body %}
+{% from "_icons.html" import icon %}
 {% include "_nav.html" %}
 <main class="wrap">
   {% include "_flash.html" %}
   <section class="panel">
     <h2>Users</h2>
     <div class="scroll">
-    <table>
+    <table class="cards">
       <thead><tr><th>Username</th><th>Role</th><th>Domain</th><th>Created</th><th></th></tr></thead>
       <tbody>
       {% for u in rows %}
         <tr>
           <td class="strong">{{ u.username }}</td>
-          <td>{{ 'Admin' if u.role == 'admin' else 'User' }}</td>
-          <td class="mono">{{ u.host or 'All domains' }}</td>
-          <td class="muted nowrap">{{ u.created_at | dt }}</td>
-          <td class="nowrap">
+          <td data-label="Role">{{ 'Admin' if u.role == 'admin' else 'User' }}</td>
+          <td class="mono" data-label="Domain">{{ u.host or 'All domains' }}</td>
+          <td class="muted nowrap" data-label="Created">{{ u.created_at | dt }}</td>
+          <td class="actions">
             {% if u.role == 'user' %}
-            <form method="post" action="{{ url_for('user_reset_password', user_id=u.id) }}" class="inline reset">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input name="password" type="password" required minlength="{{ MIN_PASSWORD_LEN }}" maxlength="200" placeholder="New password" autocomplete="new-password" aria-label="New password for {{ u.username }}">
-              <button class="btn small" type="submit">Reset</button>
-            </form>
+            <button type="button" class="btn icon pw-open" data-action="{{ url_for('user_reset_password', user_id=u.id) }}" data-username="{{ u.username }}" aria-label="Change password for {{ u.username }}" title="Change password">{{ icon('key') }}</button>
             <form method="post" action="{{ url_for('user_delete', user_id=u.id) }}" class="inline" data-confirm="Delete user {{ u.username }}?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn small danger" type="submit">Delete</button>
+              <button class="btn icon danger" type="submit" aria-label="Delete user {{ u.username }}" title="Delete user">{{ icon('trash') }}</button>
             </form>
             {% endif %}
           </td>
@@ -55,5 +52,19 @@
     </form>
     <p class="muted small">A user can only sign in on their own domain and manage that domain's links.</p>
   </section>
+  <dialog id="pw-dialog" aria-labelledby="pw-title">
+    <form method="post" class="stack">
+      <h2 id="pw-title">Change password</h2>
+      <p class="muted small">New password for <strong id="pw-user"></strong>. This signs them out everywhere.</p>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>New password (min {{ MIN_PASSWORD_LEN }})
+        <input name="password" type="password" required minlength="{{ MIN_PASSWORD_LEN }}" maxlength="200" autocomplete="new-password">
+      </label>
+      <div class="row end">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit">Reset password</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 {% endblock %}

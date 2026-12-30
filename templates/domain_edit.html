@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ d.host }}{% endblock %}
 {% block body %}
+{% from "_icons.html" import icon %}
 {% include "_nav.html" %}
 <main class="wrap narrow">
   {% include "_flash.html" %}
@@ -54,7 +55,7 @@
     <form method="post" action="{{ url_for('domain_delete', domain_id=d.id) }}"
           data-confirm="Delete {{ d.host }} and ALL of its links? This cannot be undone.">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="btn danger" type="submit">Delete {{ d.host }}</button>
+      <button class="btn danger" type="submit">{{ icon('trash') }} Delete {{ d.host }}</button>
     </form>
   </section>
 </main>

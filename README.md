@@ -4,7 +4,7 @@ Flask + SQLite. One backend, many domains, two roles, Cloudflare Turnstile on lo
 
 | Role | Can do |
 |---|---|
-| **Admin** | Everything: add domains (site name, favicon, root redirect), create/reset/delete users, add/edit/view/delete links on every domain, theme & font, see all stats |
+| **Admin** | Everything: add domains (site name, favicon, root redirect), create/reset/delete users, add/edit/view/delete links on every domain, font, see all stats |
 | **User** | Created by the admin and assigned to **one domain**. Can sign in only on that domain, manage only that domain's links, change their own password |
 
 Every domain serves its own login page at `https://<domain>/admin` with its own site name and favicon.
@@ -58,7 +58,6 @@ python manage.py add-domain HOST   register a domain
 python manage.py list              domains and users
 python manage.py set-turnstile HOST   set a domain's Turnstile keys
 python manage.py clear-turnstile HOST back to the default keys
-python manage.py set-theme dark    light | dark | auto
 python manage.py stats
 ```
 

@@ -6,7 +6,6 @@
   python manage.py list                show domains and users
   python manage.py set-turnstile HOST  set a domain's Turnstile keys (recovery)
   python manage.py clear-turnstile HOST  put a domain back on the default keys
-  python manage.py set-theme X         X = light | dark | auto
   python manage.py stats               print link/click totals
 """
 import getpass
@@ -106,15 +105,6 @@ def stats():
     print(f"Links: {n}  Clicks: {c}")
 
 
-def set_theme(theme):
-    if theme not in ("light", "dark", "auto"):
-        sys.exit("Theme must be: light, dark or auto.")
-    init_db()
-    conn = connect_db()
-    conn.execute("INSERT INTO settings (key, value) VALUES ('theme', ?) "
-                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (theme,))
-    conn.commit()
-    print(f"Theme set to {theme}.")
 
 
 if __name__ == "__main__":
@@ -123,8 +113,6 @@ if __name__ == "__main__":
         set_password()
     elif len(a) == 2 and a[0] == "add-domain":
         add_domain(a[1])
-    elif len(a) == 2 and a[0] == "set-theme":
-        set_theme(a[1])
     elif len(a) == 2 and a[0] == "set-turnstile":
         set_turnstile(a[1])
     elif len(a) == 2 and a[0] == "clear-turnstile":

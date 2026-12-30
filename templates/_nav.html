@@ -1,25 +1,30 @@
+{% from "_icons.html" import icon %}
 <header class="top">
   <strong class="brand">{{ site_name }}</strong>
-  <nav class="row">
+  <nav class="tabs" aria-label="Main">
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('dashboard') }}" {% if ep in ('dashboard', 'edit_link') %}aria-current="page"{% endif %}>Links</a>
     {% if current_user.role == 'admin' %}
-      <form method="post" action="{{ url_for('set_theme') }}" class="seg" aria-label="Theme">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% for t in THEMES %}
-          <button type="submit" name="theme" value="{{ t }}" aria-pressed="{{ 'true' if t == theme else 'false' }}">{{ t | capitalize }}</button>
-        {% endfor %}
-      </form>
-      <a href="{{ url_for('dashboard') }}">Links</a>
-      <a href="{{ url_for('domains') }}">Domains</a>
-      <a href="{{ url_for('users') }}">Users</a>
-      <a href="{{ url_for('site_settings') }}">Settings</a>
-    {% else %}
-      <a href="{{ url_for('dashboard') }}">Links</a>
+    <a href="{{ url_for('domains') }}" {% if ep in ('domains', 'domain_edit') %}aria-current="page"{% endif %}>Domains</a>
+    <a href="{{ url_for('users') }}" {% if ep == 'users' %}aria-current="page"{% endif %}>Users</a>
     {% endif %}
-    <a href="{{ url_for('change_password') }}">Password</a>
-    <span class="muted who">{{ current_user.username }}</span>
-    <form method="post" action="{{ url_for('logout') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="btn" type="submit">Sign out</button>
-    </form>
   </nav>
+  <div class="usermenu">
+    <button type="button" class="userbtn" id="user-toggle" aria-expanded="false" aria-controls="user-menu">
+      {{ icon('user') }}<span class="uname">{{ current_user.username }}</span>{{ icon('chevron') }}
+    </button>
+    <div class="menu" id="user-menu" hidden>
+      <button type="button" class="item" id="theme-switch" role="switch" aria-checked="{{ 'true' if theme == 'dark' else 'false' }}">
+        {{ icon('moon') }}<span>Dark mode</span><span class="switch" aria-hidden="true"></span>
+      </button>
+      {% if current_user.role == 'admin' %}
+      <a class="item" href="{{ url_for('site_settings') }}">{{ icon('gear') }}<span>Settings</span></a>
+      {% endif %}
+      <a class="item" href="{{ url_for('change_password') }}">{{ icon('key') }}<span>Change password</span></a>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="item logout" type="submit">{{ icon('out') }}<span>Sign out</span></button>
+      </form>
+    </div>
+  </div>
 </header>

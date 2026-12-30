@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Links{% endblock %}
 {% block body %}
+{% from "_icons.html" import icon %}
 {% include "_nav.html" %}
 <main class="wrap">
   {% include "_flash.html" %}
@@ -56,7 +57,7 @@
     <h2>Links</h2>
     {% if links %}
     <div class="scroll">
-    <table>
+    <table class="cards">
       <thead><tr><th>Short link</th><th>Destination</th><th class="r">Clicks</th><th>Created</th><th></th></tr></thead>
       <tbody>
       {% for l in links %}
@@ -65,14 +66,14 @@
             <a href="{{ SCHEME }}://{{ l.host }}/{{ l.slug }}" target="_blank" rel="noopener noreferrer">{{ l.host }}/{{ l.slug }}</a>
             <button type="button" class="btn small copy" data-url="{{ SCHEME }}://{{ l.host }}/{{ l.slug }}">Copy</button>
           </td>
-          <td class="dest" title="{{ l.target_url }}">{{ l.target_url }}</td>
-          <td class="r">{{ "{:,}".format(l.clicks) }}</td>
-          <td class="muted nowrap">{{ l.created_at | dt }}</td>
-          <td class="nowrap">
-            <a class="btn small" href="{{ url_for('edit_link', link_id=l.id) }}">Edit</a>
+          <td class="dest" data-label="Destination" title="{{ l.target_url }}">{{ l.target_url }}</td>
+          <td class="r" data-label="Clicks">{{ "{:,}".format(l.clicks) }}</td>
+          <td class="muted nowrap" data-label="Created">{{ l.created_at | dt }}</td>
+          <td class="actions">
+            <a class="btn icon" href="{{ url_for('edit_link', link_id=l.id) }}" aria-label="Edit link" title="Edit">{{ icon('edit') }}</a>
             <form method="post" action="{{ url_for('delete_link', link_id=l.id) }}" class="inline" data-confirm="Delete this link? Its short URL will stop working.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn small danger" type="submit">Delete</button>
+              <button class="btn icon danger" type="submit" aria-label="Delete link" title="Delete">{{ icon('trash') }}</button>
             </form>
           </td>
         </tr>
